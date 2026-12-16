@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif; background: #000; color: #f5f5f7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .bg-mesh { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(55% 45% at 50% 0%, rgba(255,255,255,0.055) 0%, transparent 70%), radial-gradient(40% 35% at 15% 85%, rgba(80,110,170,0.065) 0%, transparent 65%), radial-gradient(40% 35% at 85% 80%, rgba(120,95,160,0.055) 0%, transparent 65%), #040406; }
+    .glass { background: linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.015) 100%), rgba(18,18,22,0.58); border: 1px solid rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 40px -12px rgba(0,0,0,0.85); backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); }
+    .glass-search { background: rgba(28,28,32,0.62); border: 1px solid rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 40px -12px rgba(0,0,0,0.85); backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%); transition: border-color 0.2s ease, background 0.2s ease; }
+    .glass-search:focus-within { background: rgba(36,36,42,0.78); border-color: rgba(255,255,255,0.28); }
+    .tile { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 100%), rgba(22,22,27,0.55); border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 8px 20px -8px rgba(0,0,0,0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s ease, border-color 0.18s ease; }
+    .tile:hover { transform: translateY(-2px); background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%), rgba(34,34,40,0.75); border-color: rgba(255,255,255,0.22); }
+    .icon-box { background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%); border: 1px solid rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="selection:bg-white/20 selection:text-white">
+  <div class="bg-mesh"></div>
+  <div class="max-w-5xl mx-auto px-5 py-9 sm:py-12 space-y-8">
+    <div class="space-y-5 text-center">
+      <div class="space-y-1">
+        <div id="clock" class="text-5xl sm:text-6xl font-light tracking-tight text-white/95 tabular-nums">--:--</div>
+        <div id="dateDisplay" class="text-xs font-medium text-zinc-500 tracking-wide"></div>
+      </div>
+      <form id="searchForm" class="glass-search max-w-xl mx-auto rounded-2xl px-4 py-3 flex items-center gap-3">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input id="searchInput" type="text" autocomplete="off" autofocus placeholder="Поиск Google  (y: YouTube, gh: GitHub, или URL)" class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+        <kbd class="hidden sm:inline-block text-[10px] text-zinc-500 border border-white/10 rounded px-1.5 py-0.5 font-sans">/</kbd>
+      </form>
+    </div>
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-1"><h2 class="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Частые</h2></div>
+      <div id="frequentGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5"></div>
+    </section>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <section class="lg:col-span-5 glass rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div id="serviceTabs" class="flex items-center gap-1 bg-black/40 p-1 rounded-full border border-white/10"></div>
+          <button id="openAddModalBtn" type="button" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center text-sm transition">+</button>
+        </div>
+        <div id="serviceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </section>
+      <section class="lg:col-span-4 glass rounded-3xl p-4 sm:p-5 flex flex-col space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Задачи</h2>
+          <span id="taskCounter" class="text-[11px] text-zinc-400 tabular-nums px-2 py-0.5 rounded-full bg-white/5 border border-white/10">0/0</span>
+        </div>
+        <form id="taskForm" class="flex gap-2">
+          <input id="taskInput" type="text" placeholder="Добавить задачу..." class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+          <button type="submit" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/10 text-sm flex items-center justify-center transition">+</button>
+        </form>
+        <ul id="taskList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></ul>
+      </section>
+      <section class="lg:col-span-3 glass rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Фокус</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-mins="25" class="timer-preset text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white">25м</button>
+              <button type="button" data-mins="50" class="timer-preset text-[10px] px-2 py-0.5 rounded-full text-zinc-400 hover:text-white">50м</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between bg-black/35 border border-white/10 rounded-2xl px-3.5 py-2.5">
+            <span id="timerDisplay" class="text-2xl font-light tracking-tight tabular-nums text-white">25:00</span>
+            <div class="flex items-center gap-1.5">
+              <button id="timerToggleBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-medium bg-white text-black hover:bg-zinc-200 transition">Старт</button>
+              <button id="timerResetBtn" type="button" class="px-2 py-1 rounded-full text-[11px] text-zinc-400 hover:text-white bg-white/5 transition">↺</button>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Трекинг дня</span>
+            <button id="resetTrackerBtn" type="button" class="text-[10px] text-zinc-500 hover:text-zinc-300">Сброс</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-black/35 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
+              <div><div class="text-[10px] text-zinc-500">Аутрич</div><div id="outreachCount" class="text-base font-semibold tabular-nums text-white">0</div></div>
+              <button type="button" data-track="outreach" class="track-inc w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center transition">+1</button>
+            </div>
+            <div class="bg-black/35 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
+              <div><div class="text-[10px] text-zinc-500">Ролики</div><div id="renderCount" class="text-base font-semibold tabular-nums text-white">0</div></div>
+              <button type="button" data-track="render" class="track-inc w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center transition">+1</button>
+            </div>
+          </div>
+        </div>
+        <textarea id="scratchpad" rows="2" placeholder="Быстрая заметка или промпт..." class="w-full bg-black/35 border border-white/10 rounded-2xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 resize-none"></textarea>
+      </section>
+    </div>
+  </div>
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between"><span class="text-sm font-semibold text-white">Новый сайт</span><button id="closeAddModalBtn" type="button" class="text-zinc-400 hover:text-white text-lg leading-none">×</button></div>
+      <form id="addLinkForm" class="space-y-3">
+        <input id="linkTitle" type="text" required placeholder="Название" class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+        <input id="linkUrl" type="url" required placeholder="https://..." class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+        <select id="linkCategory" class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"></select>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelAddBtn" class="px-3.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white">Отмена</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-black hover:bg-zinc-200">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const DEFAULT_FREQUENT = [
+      { title: 'Gemini', url: 'https://gemini.google.com', mark: 'G', tint: 'text-sky-300' },
+      { title: 'Claude', url: 'https://claude.ai', mark: 'C', tint: 'text-amber-300' },
+      { title: 'Gmail', url: 'https://mail.google.com', mark: 'M', tint: 'text-rose-300' },
+      { title: 'Sheets', url: 'https://sheets.google.com', mark: 'S', tint: 'text-emerald-300' },
+      { title: 'WhatsApp', url: 'https://web.whatsapp.com', mark: 'W', tint: 'text-emerald-400' },
+      { title: 'Zalo', url: 'https://chat.zalo.me', mark: 'Z', tint: 'text-blue-300' },
+      { title: 'YouTube', url: 'https://www.youtube.com', mark: 'YT', tint: 'text-red-400' },
+      { title: 'Higgsfield', url: 'https://higgsfield.ai', mark: 'HF', tint: 'text-purple-300' }
+    ];
+    const DEFAULT_GROUPS = [
+      { id: 'ai-vfx', name: 'AI & VFX', links: [
+        { id: 'a1', title: 'Gemini', url: 'https://gemini.google.com', mark: 'G', tint: 'text-sky-300' },
+        { id: 'a2', title: 'Claude', url: 'https://claude.ai', mark: 'C', tint: 'text-amber-300' },
+        { id: 'a3', title: 'ChatGPT', url: 'https://chatgpt.com', mark: 'GP', tint: 'text-teal-300' },
+        { id: 'a4', title: 'Higgsfield', url: 'https://higgsfield.ai', mark: 'HF', tint: 'text-purple-300' },
+        { id: 'a5', title: 'Kling AI', url: 'https://klingai.com', mark: 'K', tint: 'text-cyan-300' },
+        { id: 'a6', title: 'ElevenLabs', url: 'https://elevenlabs.io', mark: '11', tint: 'text-zinc-200' },
+        { id: 'a7', title: 'DaVinci', url: 'https://www.blackmagicdesign.com/products/davinciresolve', mark: 'DR', tint: 'text-orange-300' },
+        { id: 'a8', title: 'Blender', url: 'https://www.blender.org', mark: 'B', tint: 'text-amber-400' }
+      ]},
+      { id: 'work', name: 'Работа', links: [
+        { id: 'w1', title: 'Gmail', url: 'https://mail.google.com', mark: 'M', tint: 'text-rose-300' },
+        { id: 'w2', title: 'Sheets', url: 'https://sheets.google.com', mark: 'S', tint: 'text-emerald-300' },
+        { id: 'w3', title: 'Drive', url: 'https://drive.google.com', mark: 'D', tint: 'text-sky-300' },
+        { id: 'w4', title: 'Docs', url: 'https://docs.google.com', mark: 'Dc', tint: 'text-blue-300' },
+        { id: 'w5', title: 'Tasks', url: 'https://tasks.google.com', mark: 'T', tint: 'text-indigo-300' },
+        { id: 'w6', title: 'WhatsApp', url: 'https://web.whatsapp.com', mark: 'W', tint: 'text-emerald-400' },
+        { id: 'w7', title: 'Zalo', url: 'https://chat.zalo.me', mark: 'Z', tint: 'text-blue-300' },
+        { id: 'w8', title: 'Telegram', url: 'https://web.telegram.org', mark: 'TG', tint: 'text-sky-400' },
+        { id: 'w9', title: 'GitHub', url: 'https://github.com', mark: 'GH', tint: 'text-zinc-200' }
+      ]},
+      { id: 'media', name: 'Медиа', links: [
+        { id: 'm1', title: 'YouTube', url: 'https://www.youtube.com', mark: 'YT', tint: 'text-red-400' },
+        { id: 'm2', title: 'YT Studio', url: 'https://studio.youtube.com', mark: 'ST', tint: 'text-rose-300' },
+        { id: 'm3', title: 'Instagram', url: 'https://www.instagram.com', mark: 'IG', tint: 'text-pink-300' },
+        { id: 'm4', title: 'TikTok', url: 'https://www.tiktok.com', mark: 'TT', tint: 'text-cyan-300' },
+        { id: 'm5', title: 'YT Music', url: 'https://music.youtube.com', mark: 'YM', tint: 'text-red-300' }
+      ]}
+    ];
+    const DEFAULT_TASKS = [
+      { id: 't1', text: 'Разослать аутрич по отелям', done: false },
+      { id: 't2', text: 'Собрать VFX-сцену / рендер', done: false }
+    ];
+    const KEYS = { groups: 'ag_groups_v4', tasks: 'ag_tasks_v4', notes: 'ag_notes_v4', tracker: 'ag_tracker_v4' };
+    function load(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch(e) { return f; } }
+    function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    let groups = load(KEYS.groups, DEFAULT_GROUPS), tasks = load(KEYS.tasks, DEFAULT_TASKS), tracker = load(KEYS.tracker, { outreach: 0, render: 0 }), activeTab = groups[0]?.id || 'ai-vfx';
+    function updateClock() { const n = new Date(); document.getElementById('clock').textContent = n.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); const d = n.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); document.getElementById('dateDisplay').textContent = d.charAt(0).toUpperCase() + d.slice(1); }
+    updateClock(); setInterval(updateClock, 15000);
+    const searchInput = document.getElementById('searchInput');
+    document.addEventListener('keydown', e => { if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); searchInput.focus(); } });
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault(); const q = searchInput.value.trim(); if (!q) return;
+      if (/^https?:\/\//i.test(q)) { window.open(q, '_blank', 'noopener'); return; }
+      if (/^y:\s*/i.test(q)) { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q.replace(/^y:\s*/i, '')), '_blank', 'noopener'); return; }
+      if (/^gh:\s*/i.test(q)) { window.open('https://github.com/search?q=' + encodeURIComponent(q.replace(/^gh:\s*/i, '')), '_blank', 'noopener'); return; }
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    });
+    document.getElementById('frequentGrid').innerHTML = DEFAULT_FREQUENT.map(i => `<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" class="tile rounded-2xl p-3 flex flex-col items-center justify-center gap-2 text-center"><div class="icon-box w-9 h-9 rounded-xl flex items-center justify-center"><span class="text-xs font-semibold tracking-tight ${i.tint || 'text-white'}">${esc(i.mark)}</span></div><span class="text-[11px] font-medium text-zinc-200 truncate w-full">${esc(i.title)}</span></a>`).join('');
+    function renderServiceTabs() {
+      const t = document.getElementById('serviceTabs');
+      t.innerHTML = groups.map(g => `<button type="button" data-tab="${g.id}" class="svc-tab px-3 py-1 rounded-full text-xs font-medium transition ${activeTab === g.id ? 'bg-white text-black shadow-sm' : 'text-zinc-400 hover:text-white'}">${esc(g.name)}</button>`).join('');
+      t.querySelectorAll('.svc-tab').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderServiceTabs(); renderServiceGrid(); }));
+    }
+    function renderServiceGrid() {
+      const grp = groups.find(g => g.id === activeTab) || groups[0], gEl = document.getElementById('serviceGrid');
+      gEl.innerHTML = grp.links.map(l => `<div class="group relative tile rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 flex-1 min-w-0"><div class="icon-box w-6 h-6 rounded-lg flex items-center justify-center shrink-0"><span class="text-[10px] font-semibold ${l.tint || 'text-zinc-200'}">${esc(l.mark || l.title.slice(0,2).toUpperCase())}</span></div><span class="text-xs font-medium text-zinc-200 group-hover:text-white truncate">${esc(l.title)}</span></a><button type="button" data-g="${grp.id}" data-id="${l.id}" class="del-link opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-rose-400 text-xs px-0.5 transition">×</button></div>`).join('');
+      gEl.querySelectorAll('.del-link').forEach(b => b.addEventListener('click', () => { groups = groups.map(g => g.id === b.dataset.g ? { ...g, links: g.links.filter(l => l.id !== b.dataset.id) } : g); save(KEYS.groups, groups); renderServiceGrid(); }));
+    }
+    function renderTasks() {
+      const list = document.getElementById('taskList'); document.getElementById('taskCounter').textContent = `${tasks.filter(t => t.done).length}/${tasks.length}`;
+      if (!tasks.length) { list.innerHTML = '<li class="text-xs text-zinc-500 py-3 text-center">Задач нет</li>'; return; }
+      list.innerHTML = tasks.map(t => `<li class="flex items-center justify-between gap-2 bg-black/35 border border-white/10 rounded-xl px-3 py-2"><label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} class="task-cb rounded border-zinc-600 bg-zinc-900 text-white focus:ring-0" /><span class="text-xs truncate ${t.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">${esc(t.text)}</span></label><button type="button" data-del="${t.id}" class="task-del text-zinc-500 hover:text-rose-400 text-xs px-1">×</button></li>`).join('');
+      list.querySelectorAll('.task-cb').forEach(cb => cb.addEventListener('change', () => { tasks = tasks.map(t => t.id === cb.dataset.id ? { ...t, done: cb.checked } : t); save(KEYS.tasks, tasks); renderTasks(); }));
+      list.querySelectorAll('.task-del').forEach(b => b.addEventListener('click', () => { tasks = tasks.filter(t => t.id !== b.dataset.del); save(KEYS.tasks, tasks); renderTasks(); }));
+    }
+    document.getElementById('taskForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('taskInput'), t = i.value.trim(); if (!t) return; tasks.unshift({ id: 't_' + Date.now(), text: t, done: false }); i.value = ''; save(KEYS.tasks, tasks); renderTasks(); });
+    let timerPreset = 25 * 60, timerLeft = timerPreset, timerId = null;
+    function updateTimerUI() { const m = String(Math.floor(timerLeft/60)).padStart(2,'0'), s = String(timerLeft%60).padStart(2,'0'); document.getElementById('timerDisplay').textContent = `${m}:${s}`; document.getElementById('timerToggleBtn').textContent = timerId ? 'Пауза' : 'Старт'; }
+    document.querySelectorAll('.timer-preset').forEach(b => b.addEventListener('click', () => { clearInterval(timerId); timerId = null; timerPreset = Number(b.dataset.mins)*60; timerLeft = timerPreset; document.querySelectorAll('.timer-preset').forEach(x => x.className = 'timer-preset text-[10px] px-2 py-0.5 rounded-full text-zinc-400 hover:text-white'); b.className = 'timer-preset text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white'; updateTimerUI(); }));
+    document.getElementById('timerToggleBtn').addEventListener('click', () => { if (timerId) { clearInterval(timerId); timerId = null; } else { timerId = setInterval(() => { if (timerLeft > 0) { timerLeft--; updateTimerUI(); } else { clearInterval(timerId); timerId = null; updateTimerUI(); } }, 1000); } updateTimerUI(); });
+    document.getElementById('timerResetBtn').addEventListener('click', () => { clearInterval(timerId); timerId = null; timerLeft = timerPreset; updateTimerUI(); });
+    function renderTracker() { document.getElementById('outreachCount').textContent = tracker.outreach || 0; document.getElementById('renderCount').textContent = tracker.render || 0; }
+    document.querySelectorAll('.track-inc').forEach(b => b.addEventListener('click', () => { const k = b.dataset.track; tracker[k] = (tracker[k] || 0) + 1; save(KEYS.tracker, tracker); renderTracker(); }));
+    document.getElementById('resetTrackerBtn').addEventListener('click', () => { tracker = { outreach: 0, render: 0 }; save(KEYS.tracker, tracker); renderTracker(); });
+    const sp = document.getElementById('scratchpad'); try { const sn = localStorage.getItem(KEYS.notes); if (sn !== null) sp.value = sn; } catch(e) {} sp.addEventListener('input', () => { try { localStorage.setItem(KEYS.notes, sp.value); } catch(e) {} });
+    const addM = document.getElementById('addModal'), catSel = document.getElementById('linkCategory');
+    function openModal() { catSel.innerHTML = groups.map(g => `<option value="${g.id}" ${g.id === activeTab ? 'selected' : ''}>${esc(g.name)}</option>`).join(''); addModal.classList.remove('hidden'); addModal.classList.add('flex'); document.getElementById('linkTitle').focus(); }
+    function closeModal() { addModal.classList.add('hidden'); addModal.classList.remove('flex'); document.getElementById('addLinkForm').reset(); }
+    document.getElementById('openAddModalBtn').addEventListener('click', openModal); document.getElementById('closeAddModalBtn').addEventListener('click', closeModal); document.getElementById('cancelAddBtn').addEventListener('click', closeModal); addModal.addEventListener('click', e => { if (e.target === addModal) closeModal(); });
+    document.getElementById('addLinkForm').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('linkTitle').value.trim(), url = document.getElementById('linkUrl').value.trim(), gid = catSel.value; if (!title || !url) return; groups = groups.map(g => g.id === gid ? { ...g, links: [...g.links, { id: 'u_' + Date.now(), title, url, mark: title.slice(0,2).toUpperCase(), tint: 'text-zinc-200' }] } : g); save(KEYS.groups, groups); activeTab = gid; closeModal(); renderServiceTabs(); renderServiceGrid(); });
+    renderServiceTabs(); renderServiceGrid(); renderTasks(); renderTracker(); updateTimerUI();
+  </script>
+</body>
+</html>
